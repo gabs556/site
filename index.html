@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizador de Contas | FinancePro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --accent: #4cc9f0;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #f87171;
+      --dark: #0f172a;
+      --light: #f1f5f9;
+      --gray: #94a3b8;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--dark), #1e293b);
+      color: var(--light);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .app-header {
+      text-align: center;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    
+    .app-title {
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    
+    .app-subtitle {
+      color: var(--gray);
+      font-weight: 400;
+    }
+    
+    .app-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    
+    @media (max-width: 900px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--card-border);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card-title {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--light);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+    
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.3);
+    }
+    
+    input::placeholder {
+      color: var(--gray);
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.4);
+    }
+    
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-item {
+      flex: 1;
+      min-width: 120px;
+    }
+    
+    .month-section {
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    
+    .month-title {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .bill-card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .bill-info {
+      flex: 1;
+    }
+    
+    .bill-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .bill-details {
+      font-size: 0.85rem;
+      color: var(--gray);
+      display: flex;
+      gap: 15px;
+    }
+    
+    .bill-value {
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 10px;
+    }
+    
+    .bill-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-paid {
+      background: rgba(76, 222, 128, 0.2);
+      color: var(--success);
+    }
+    
+    .status-pending {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--danger);
+    }
+    
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+    
+    .summary-label {
+      color: var(--gray);
+    }
+    
+    .summary-value {
+      font-weight: 700;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 250px;
+      margin-top: 20px;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 20px;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 5px;
+      border-radius: 10px;
+    }
+    
+    .tab {
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .tab.active {
+      background: var(--primary);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .stat-card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 10px 0;
+      color: var(--accent);
+    }
+    
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title"><i class="fas fa-money-bill-wave"></i> FinancePro</h1>
+    <p class="app-subtitle">Organize suas contas de forma inteligente</p>
+  </header>
+
+  <main class="app-container">
+    <div class="left-panel">
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-plus-circle"></i> Nova Conta</h2>
+        <div class="form-group">
+          <label for="billName">Nome da Conta</label>
+          <input type="text" id="billName" placeholder="Ex: Luz, Água, Internet">
+        </div>
+        <div class="form-group">
+          <label for="billValue">Valor (R$)</label>
+          <input type="number" id="billValue" placeholder="0,00" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label for="billCategory">Categoria</label>
+          <select id="billCategory">
+            <option value="Casa">Casa</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dueDate">Data de Vencimento</label>
+          <input type="date" id="dueDate">
+        </div>
+        <div class="form-group">
+          <label for="billMonth">Mês de Referência</label>
+          <select id="billMonth">
+            <option value="0">Janeiro</option>
+            <option value="1">Fevereiro</option>
+            <option value="2">Março</option>
+            <option value="3">Abril</option>
+            <option value="4">Maio</option>
+            <option value="5">Junho</option>
+            <option value="6">Julho</option>
+            <option value="7">Agosto</option>
+            <option value="8">Setembro</option>
+            <option value="9">Outubro</option>
+            <option value="10">Novembro</option>
+            <option value="11">Dezembro</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="addBill()">
+          <i class="fas fa-plus"></i> Adicionar Conta
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-chart-pie"></i> Resumo Financeiro</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Este Mês</div>
+            <div class="stat-value" id="totalMonth">R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Contas Pendentes</div>
+            <div class="stat-value" id="pendingBills">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Maior Despesa</div>
+            <div class="stat-value" id="largestBill">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Total por Categoria</span>
+        </div>
+        <div id="categorySummary"></div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-list"></i> Minhas Contas</h2>
+        <div class="filters">
+          <div class="filter-item">
+            <label for="filterMonth">Filtrar por Mês</label>
+            <select id="filterMonth">
+              <option value="all">Todos os meses</option>
+              <option value="0">Janeiro</option>
+              <option value="1">Fevereiro</option>
+              <option value="2">Março</option>
+              <option value="3">Abril</option>
+              <option value="4">Maio</option>
+              <option value="5">Junho</option>
+              <option value="6">Julho</option>
+              <option value="7">Agosto</option>
+              <option value="8">Setembro</option>
+              <option value="9">Outubro</option>
+              <option value="10">Novembro</option>
+              <option value="11">Dezembro</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="filterStatus">Filtrar por Status</label>
+            <select id="filterStatus">
+              <option value="all">Todos</option>
+              <option value="paid">Pagas</option>
+              <option value="pending">Pendentes</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="searchBill">Buscar</label>
+            <input type="text" id="searchBill" placeholder="Nome da conta...">
+          </div>
+        </div>
+        <div id="billsList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> Análise de Gastos</h2>
+        <div class="tabs">
+          <div class="tab active" data-tab="monthly">Por Mês</div>
+          <div class="tab" data-tab="category">Por Categoria</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartsCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Dados da aplicação
+    let bills = JSON.parse(localStorage.getItem('bills')) || [];
+    let chart = null;
+    const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+      // Configurar data atual como padrão para vencimento
+      const today = new Date();
+      const nextWeek = new Date(today);
+      nextWeek.setDate(today.getDate() + 7);
+      document.getElementById('dueDate').valueAsDate = nextWeek;
+      
+      // Definir mês atual como selecionado
+      const currentMonth = today.getMonth();
+      document.getElementById('billMonth').value = currentMonth;
+      
+      // Carregar dados
+      updateBillsList();
+      updateSummary();
+      updateCharts();
+      
+      // Configurar event listeners para filtros
+      document.getElementById('filterMonth').addEventListener('change', updateBillsList);
+      document.getElementById('filterStatus').addEventListener('change', updateBillsList);
+      document.getElementById('searchBill').addEventListener('input', updateBillsList);
+      
+      // Configurar tabs do gráfico
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          updateCharts();
+        });
+      });
+    });
+    
+    // Função para adicionar uma nova conta
+    function addBill() {
+      const name = document.getElementById('billName').value.trim();
+      const value = parseFloat(document.getElementById('billValue').value);
+      const category = document.getElementById('billCategory').value;
+      const dueDate = document.getElementById('dueDate').value;
+      const month = parseInt(document.getElementById('billMonth').value);
+      
+      if (!name || isNaN(value) || value <= 0) {
+        alert('Por favor, preencha o nome e valor corretamente.');
+        return;
+      }
+      
+      const newBill = {
+        id: Date.now(),
+        name,
+        value,
+        category,
+        dueDate,
+        month,
+        paid: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      bills.push(newBill);
+      saveBills();
+      
+      // Limpar formulário
+      document.getElementById('billName').value = '';
+      document.getElementById('billValue').value = '';
+      
+      // Atualizar a interface
+      updateBillsList();
+      updateSummary();
+      updateCharts();
+      
+      // Feedback visual
+      alert('Conta adicionada com sucesso!');
+    }
+    
+    // Função para salvar contas no localStorage
+    function saveBills() {
+      localStorage.setItem('bills', JSON.stringify(bills));
+    }
+    
+    // Função para atualizar a lista de contas
+    function updateBillsList() {
+      const billsList = document.getElementById('billsList');
+      const filterMonth = document.getElementById('filterMonth').value;
+      const filterStatus = document.getElementById('filterStatus').value;
+      const searchTerm = document.getElementById('searchBill').value.toLowerCase();
+      
+      // Filtrar contas
+      let filteredBills = bills;
+      
+      if (filterMonth !== 'all') {
+        filteredBills = filteredBills.filter(bill => bill.month === parseInt(filterMonth));
+      }
+      
+      if (filterStatus !== 'all') {
+        const isPaid = filterStatus === 'paid';
+        filteredBills = filteredBills.filter(bill => bill.paid === isPaid);
+      }
+      
+      if (searchTerm) {
+        filteredBills = filteredBills.filter(bill => 
+          bill.name.toLowerCase().includes(searchTerm) || 
+          bill.category.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      // Agrupar por mês
+      const billsByMonth = {};
+      filteredBills.forEach(bill => {
+        const monthName = months[bill.month];
+        if (!billsByMonth[monthName]) {
+          billsByMonth[monthName] = [];
+        }
+        billsByMonth[monthName].push(bill);
+      });
+      
+      // Exibir contas
+      if (filteredBills.length === 0) {
+        billsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>Nenhuma conta encontrada</p>
+          </div>
+        `;
+        return;
+      }
+      
+      let html = '';
+      for (const month in billsByMonth) {
+        html += `<div class="month-section">
+                  <div class="month-title">
+                    <span>${month}</span>
+                    <span>Total: R$ ${calculateMonthTotal(billsByMonth[month]).toFixed(2)}</span>
+                  </div>`;
+        
+        billsByMonth[month].forEach(bill => {
+          const dueDate = new Date(bill.dueDate);
+          const isOverdue = !bill.paid && dueDate < new Date();
+          
+          html += `<div class="bill-card">
+                    <div class="bill-info">
+                      <div class="bill-name">${bill.name}</div>
+                      <div class="bill-details">
+                        <span>${bill.category}</span>
+                        <span>Vencimento: ${dueDate.toLocaleDateString()}</span>
+                        ${isOverdue ? '<span class="status-badge status-pending">Atrasada</span>' : ''}
+                      </div>
+                    </div>
+                    <div class="bill-value">R$ ${bill.value.toFixed(2)}</div>
+                    <div class="bill-actions">
+                      <button class="btn btn-sm ${bill.paid ? 'btn-danger' : 'btn-success'}" 
+                              onclick="toggleBillStatus(${bill.id})">
+                        <i class="fas ${bill.paid ? 'fa-undo' : 'fa-check'}"></i>
+                        ${bill.paid ? 'Marcar como Pendente' : 'Marcar como Paga'}
+                      </button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteBill(${bill.id})">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>`;
+        });
+        
+        html += '</div>';
+      }
+      
+      billsList.innerHTML = html;
+    }
+    
+    // Função para calcular total do mês
+    function calculateMonthTotal(monthBills) {
+      return monthBills.reduce((total, bill) => total + bill.value, 0);
+    }
+    
+    // Função para alternar status da conta (paga/pendente)
+    function toggleBillStatus(billId) {
+      const bill = bills.find(b => b.id === billId);
+      if (bill) {
+        bill.paid = !bill.paid;
+        saveBills();
+        updateBillsList();
+        updateSummary();
+        updateCharts();
+      }
+    }
+    
+    // Função para excluir uma conta
+    function deleteBill(billId) {
+      if (confirm('Tem certeza que deseja excluir esta conta?')) {
+        bills = bills.filter(b => b.id !== billId);
+        saveBills();
+        updateBillsList();
+        updateSummary();
+        updateCharts();
+      }
+    }
+    
+    // Função para atualizar o resumo
+    function updateSummary() {
+      // Calcular totais
+      const currentMonth = new Date().getMonth();
+      const monthBills = bills.filter(bill => bill.month === currentMonth);
+      const totalMonth = monthBills.reduce((total, bill) => total + bill.value, 0);
+      
+      const pendingBills = bills.filter(bill => !bill.paid).length;
+      
+      const largestBill = bills.length > 0 ? 
+        Math.max(...bills.map(bill => bill.value)) : 0;
+      
+      // Atualizar estatísticas
+      document.getElementById('totalMonth').textContent = `R$ ${totalMonth.toFixed(2)}`;
+      document.getElementById('pendingBills').textContent = pendingBills;
+      document.getElementById('largestBill').textContent = `R$ ${largestBill.toFixed(2)}`;
+      
+      // Calcular totais por categoria
+      const categories = {};
+      bills.forEach(bill => {
+        if (!categories[bill.category]) {
+          categories[bill.category] = 0;
+        }
+        categories[bill.category] += bill.value;
+      });
+      
+      // Exibir totais por categoria
+      let categoryHtml = '';
+      for (const category in categories) {
+        categoryHtml += `
+          <div class="summary-item">
+            <span class="summary-label">${category}</span>
+            <span class="summary-value">R$ ${categories[category].toFixed(2)}</span>
+          </div>
+        `;
+      }
+      
+      document.getElementById('categorySummary').innerHTML = categoryHtml || 
+        '<div class="empty-state"><p>Nenhuma conta por categoria</p></div>';
+    }
+    
+    // Função para atualizar os gráficos
+    function updateCharts() {
+      const ctx = document.getElementById('chartsCanvas').getContext('2d');
+      const activeTab = document.querySelector('.tab.active').dataset.tab;
+      
+      if (chart) {
+        chart.destroy();
+      }
+      
+      if (activeTab === 'monthly') {
+        // Gráfico por mês
+        const monthlyTotals = Array(12).fill(0);
+        bills.forEach(bill => {
+          monthlyTotals[bill.month] += bill.value;
+        });
+        
+        chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [{
+              label: 'Gastos por Mês (R$)',
+              data: monthlyTotals,
+              backgroundColor: 'rgba(76, 201, 240, 0.7)',
+              borderColor: 'rgba(76, 201, 240, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  color: '#94a3b8'
+                },
+                grid: {
+                  color: 'rgba(255, 255, 255, 0.1)'
+                }
+              },
+              x: {
+                ticks: {
+                  color: '#94a3b8'
+                },
+                grid: {
+                  display: false
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                labels: {
+                  color: '#f1f5f9'
+                }
+              }
+            }
+          }
+        });
+      } else {
+        // Gráfico por categoria
+        const categories = {};
+        bills.forEach(bill => {
+          if (!categories[bill.category]) {
+            categories[bill.category] = 0;
+          }
+          categories[bill.category] += bill.value;
+        });
+        
+        const backgroundColors = [
+          'rgba(67, 97, 238, 0.7)',
+          'rgba(76, 201, 240, 0.7)',
+          'rgba(58, 12, 163, 0.7)',
+          'rgba(76, 222, 128, 0.7)',
+          'rgba(250, 204, 21, 0.7)',
+          'rgba(248, 113, 113, 0.7)',
+          'rgba(148, 163, 184, 0.7)'
+        ];
+        
+        chart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(categories),
+            datasets: [{
+              data: Object.values(categories),
+              backgroundColor: backgroundColors,
+              borderColor: 'rgba(30, 41, 59, 0.8)',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: '#f1f5f9',
+                  padding: 15
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
